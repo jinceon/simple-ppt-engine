@@ -2,11 +2,11 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
+import io.gitee.jinceon.core.RenderContext;
 import io.gitee.jinceon.core.model.Image;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.sl.usermodel.PictureData;
 import org.apache.poi.xslf.usermodel.*;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
@@ -25,10 +25,14 @@ public class ImageDataProcessor implements DataProcessor {
 
     @Override
     public void process(XSLFShape shape, DataSource dataSource) {
+        process(shape, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public void process(XSLFShape shape, RenderContext ctx) {
         XSLFPictureShape iPicture = (XSLFPictureShape) shape;
         String spel = ShapeHelper.getAlternativeText(shape);
-        SpelExpressionParser parser = new SpelExpressionParser();
-        Object picture = parser.parseExpression(spel).getValue(dataSource.getEvaluationContext());
+        Object picture = ctx.eval(spel);
         if(picture == null){
             return;
         }

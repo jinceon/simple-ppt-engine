@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import io.gitee.jinceon.core.model.Image;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.apache.poi.xslf.usermodel.XSLFPictureShape;
@@ -42,7 +43,7 @@ class ImageDataProcessorHookTest {
         }));
         engine.setDataSource(dataSource);
         engine.process();
-        String outputFile = "src/test/resources/test-image-hook.pptx";
+        String outputFile = TestFiles.output("test-image-hook.pptx");
         engine.save(outputFile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(Files.newInputStream(Paths.get(outputFile)));

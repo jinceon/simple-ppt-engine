@@ -2,11 +2,10 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
+import io.gitee.jinceon.core.RenderContext;
 import io.gitee.jinceon.core.model.FormItem;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xslf.usermodel.*;
-import org.springframework.expression.common.TemplateParserContext;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
@@ -25,13 +24,17 @@ public class FormDataProcessor implements DataProcessor {
 
     @Override
     public void process(XSLFShape shape, DataSource dataSource) {
+        process(shape, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public void process(XSLFShape shape, RenderContext ctx) {
         XSLFTable iTable = (XSLFTable)shape;
         String formSpel = ShapeHelper.getAlternativeText(shape);
         Object rootObject = null;
-        SpelExpressionParser parser = new SpelExpressionParser();
         if(formSpel.contains("=")){
             // #form = #user，把 #user 作为 rootObject
-            rootObject = parser.parseExpression(formSpel).getValue(dataSource.getEvaluationContext());
+            rootObject = ctx.eval(formSpel);
         }
 
         List<XSLFTableRow> rows = iTable.getRows();
@@ -41,8 +44,7 @@ public class FormDataProcessor implements DataProcessor {
                 String spel = cell.getText();
                 if(StringUtils.hasText(spel) && spel.contains("#{")){
                     log.debug("spel: {}", spel);
-                    Object text = parser.parseExpression(spel, new TemplateParserContext())
-                            .getValue(dataSource.getEvaluationContext(), rootObject);
+                    Object text = ctx.evalTemplate(spel, rootObject);
                     log.debug("spel: {}, text: {}", spel, text);
                     // todo 更合适的做法是用renderText，考虑到普适性的同时为降低复杂度，先这样
                     if(text instanceof String){

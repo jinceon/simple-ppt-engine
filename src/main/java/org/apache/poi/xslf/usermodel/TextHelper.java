@@ -1,10 +1,9 @@
 package org.apache.poi.xslf.usermodel;
 
 import io.gitee.jinceon.core.DataSource;
+import io.gitee.jinceon.core.RenderContext;
 import io.gitee.jinceon.core.model.Text;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.expression.common.TemplateParserContext;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,12 +40,15 @@ public class TextHelper {
     }
 
     public static void renderText(XSLFTextShape textShape, DataSource dataSource){
+        renderText(textShape, RenderContext.of(dataSource));
+    }
+
+    public static void renderText(XSLFTextShape textShape, RenderContext ctx){
         String shapeSpel = ShapeHelper.getAlternativeText(textShape);
         Object rootObject = null;
-        SpelExpressionParser parser = new SpelExpressionParser();
         if(shapeSpel.contains("#")){
             // #user，把 #user 作为 rootObject
-            rootObject = parser.parseExpression(shapeSpel).getValue(dataSource.getEvaluationContext());
+            rootObject = ctx.eval(shapeSpel);
         }
         List<XSLFTextParagraph> paragraphs = textShape.getTextParagraphs();
         for (XSLFTextParagraph paragraph : paragraphs) {
@@ -78,7 +80,7 @@ public class TextHelper {
                 for(XSLFTextRun t:temp){
                     t.setText("");
                 }
-                Object text = parser.parseExpression(completeText.toString(), new TemplateParserContext()).getValue(dataSource.getEvaluationContext(), rootObject);
+                Object text = ctx.evalTemplate(completeText.toString(), rootObject);
                 log.debug("spel: {}, text: {}", completeText, text);
                 if(text instanceof Text){
                     Text txt = (Text)text;

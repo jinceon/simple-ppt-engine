@@ -19,7 +19,9 @@
 引擎将处理器抽象为两类：模板处理器 (TemplateProcessor) 和 数据处理器(DataProcess)。
 
 同类型下所有处理器是互斥的，按`@Order`定义的顺序依次匹配，一个对象被匹配上的处理器执行后，不会继续执行其他的同类型处理器。  
-所以同一个slide最多只会被一个SlideProcessor处理，同一个shape只会被最多一个ShapeProcessor和最多一个DataProcessor处理。
+所以同一个shape只会被最多一个ShapeProcessor和最多一个DataProcessor处理。
+
+对于幻灯片（slide）级内置指令，现在由 `SlideDirectivePipeline` 按阶段组合执行（`#slot` 登记 → `#for` 展开 → `#if` 过滤），同一张模板页可以同时写 `#for` 与 `#if`；自定义 `SlideProcessor` 仍在 S4 阶段遵循上述互斥原则。详见[架构演进方案](./roadmap/architecture-evolution.md)与[Slot 模板指令设计提案](./roadmap/slot-directive.md)。
 
 #### 模板处理器 TemplateProcessor
 `模板处理器`只处理模板，而不处理数据。  

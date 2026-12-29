@@ -31,4 +31,5 @@ bin/
 /simple-ppt-engine.iml
 /target/
 /src/test/resources/test-*
+/.workbuddy/
 aspose-license.xml

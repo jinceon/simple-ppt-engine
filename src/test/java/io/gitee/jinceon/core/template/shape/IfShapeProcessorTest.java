@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.template.shape;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.apache.poi.xslf.usermodel.XSLFAutoShape;
 import org.apache.poi.xslf.usermodel.XSLFShape;
@@ -22,7 +23,7 @@ class IfShapeProcessorTest {
         dataSource.setVariable("name", "延春");
         engine.setDataSource(dataSource);
         engine.process();
-        String outputFile = "src/test/resources/test-if-shape.pptx";
+        String outputFile = TestFiles.output("test-if-shape.pptx");
         engine.save(outputFile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(Files.newInputStream(Paths.get(outputFile)));

@@ -2,12 +2,12 @@ package io.gitee.jinceon.core.template.slide;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
+import io.gitee.jinceon.core.RenderContext;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.sl.usermodel.Shape;
 import org.apache.poi.sl.usermodel.Slide;
 import org.apache.poi.sl.usermodel.SlideShow;
 import org.apache.poi.xslf.usermodel.*;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
@@ -29,8 +29,12 @@ public class ForSlideProcessor implements SlideProcessor {
 
     @Override
     public Object parseDirective(String expression, DataSource dataSource) {
-        SpelExpressionParser parser = new SpelExpressionParser();
-        Object o = parser.parseExpression(expression).getValue(dataSource.getEvaluationContext());
+        return parseDirective(expression, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public Object parseDirective(String expression, RenderContext ctx) {
+        Object o = ctx.eval(expression);
         log.debug("expression:{}, value:{}", expression, o);
         return o;
     }
@@ -41,46 +45,33 @@ public class ForSlideProcessor implements SlideProcessor {
     @Override
     public void process(XSLFSlide slide, Object context) {
         SlideShow ppt = slide.getSlideShow();
-        if(!(ppt instanceof XMLSlideShow)){
+        if(!(ppt instanceof XMLSlideShow pptx)){
             throw new UnsupportedOperationException("only supports pptx");
         }
-        XMLSlideShow pptx = (XMLSlideShow) ppt;
 
-        if(context == null){
-            log.debug("#for=null delete slide");
-            pptx.removeSlide(slide.getSlideNumber()-1);
-            return;
-        }
         int size = 0;
-        if(context instanceof List){
-            size = ((List) context).size();
-        }else if(context instanceof Object[] ){
-            size = ((Object[]) context).length;
+        if(context instanceof List<?> list){
+            size = list.size();
+        }else if(context instanceof Object[] array){
+            size = array.length;
         }
         if(size == 0){
-            log.debug("#for=( a empty object) delete slide");
-            pptx.removeSlide(slide.getSlideNumber()-1);
+            log.debug("#for=null or empty, delete slide");
+            new SlidePlan(pptx).remove(slide).apply();
             return;
         }
         log.debug("#for=[ {} item{} ], insert {} clone slide{}", size, size>1?"s":"", size-1, size>2?"s":"");
-        int number = slide.getSlideNumber();
+        SlidePlan plan = new SlidePlan(pptx);
         for (int page = 1; page < size; page++) {
             // 自身占了一张幻灯片，只需复制 size-1 张
-            Slide cloned = copy(number+page-1, slide);
-
-            replaceIndex(cloned, page+"");
+            int index = page;
+            plan.insertCopyAfter(slide, slide, page - 1, cloned -> replaceIndex(cloned, index + ""));
         }
+        plan.apply();
         replaceIndex(slide, "0");//自身的下标也要换，并且要最后，不然复制的就不是#_index_，就没法替换下标了
     }
 
-    private static Slide copy(int index, XSLFSlide slide){
-        XSLFSlide newSlide = slide.getSlideShow().createSlide();
-        newSlide.importContent(slide);
-        newSlide.getSlideShow().setSlideOrder(newSlide, index);
-        return newSlide;
-    }
-
-    private static void replaceIndex(Slide slide, String pageIndex){
+    static void replaceIndex(Slide slide, String pageIndex){
         List<Shape> shapes = slide.getShapes();
         for (Shape shape : shapes) {
             if (shape instanceof XSLFAutoShape) {

@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.template.slide;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
@@ -30,7 +31,7 @@ class IfSlideProcessorTest {
         dataSource.setVariable("users2", new ArrayList<>());
         engine.setDataSource(dataSource);
         engine.process();
-        String outputfile = "src/test/resources/test-if-slide.pptx";
+        String outputfile = TestFiles.output("test-if-slide.pptx");
         engine.save(outputfile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(Files.newInputStream(Paths.get(outputfile)));

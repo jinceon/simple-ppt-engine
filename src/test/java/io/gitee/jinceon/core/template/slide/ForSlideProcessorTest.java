@@ -3,6 +3,7 @@ package io.gitee.jinceon.core.template.slide;
 import io.gitee.jinceon.core.model.Chart;
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import io.gitee.jinceon.core.model.Table;
 import io.gitee.jinceon.processor.data.AgeCount;
 import io.gitee.jinceon.processor.data.Trend;
@@ -42,7 +43,7 @@ class ForSlideProcessorTest {
         dataSource.setVariable("pages", pages.toArray());
         engine.setDataSource(dataSource);
         engine.process();
-        engine.save("src/test/resources/test-for-slide.pptx");
+        engine.save(TestFiles.output("test-for-slide.pptx"));
     }
 
     private Chart createChart(){

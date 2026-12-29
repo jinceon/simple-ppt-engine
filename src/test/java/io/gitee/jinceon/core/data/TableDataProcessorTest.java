@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import io.gitee.jinceon.core.model.Table;
 import io.gitee.jinceon.processor.data.Trend;
 import org.apache.poi.xslf.usermodel.*;
@@ -47,7 +48,7 @@ class TableDataProcessorTest {
 
         engine.setDataSource(dataSource);
         engine.process();
-        String outputfile = "src/test/resources/test-table.pptx";
+        String outputfile = TestFiles.output("test-table.pptx");
         engine.save(outputfile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(new FileInputStream(outputfile));

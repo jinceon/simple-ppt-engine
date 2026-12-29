@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import io.gitee.jinceon.core.model.Text;
 import org.apache.poi.sl.usermodel.PaintStyle;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
@@ -35,7 +36,7 @@ class TextDataProcessorHookTest {
 
         engine.setDataSource(dataSource);
         engine.process();
-        String outputFile = "src/test/resources/test-text-hook.pptx";
+        String outputFile = TestFiles.output("test-text-hook.pptx");
         engine.save(outputFile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(Files.newInputStream(Paths.get(outputFile)));

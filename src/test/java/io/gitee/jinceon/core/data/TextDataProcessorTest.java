@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import lombok.Data;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.apache.poi.xslf.usermodel.XSLFAutoShape;
@@ -39,7 +40,7 @@ class TextDataProcessorTest {
 
         engine.setDataSource(dataSource);
         engine.process();
-        String outputFile = "src/test/resources/test-text.pptx";
+        String outputFile = TestFiles.output("test-text.pptx");
         engine.save(outputFile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(new FileInputStream(outputFile));

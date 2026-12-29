@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
+import io.gitee.jinceon.core.RenderContext;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xslf.usermodel.TextHelper;
 import org.apache.poi.xslf.usermodel.XSLFAutoShape;
@@ -23,7 +24,12 @@ public class TextDataProcessor implements DataProcessor {
 
     @Override
     public void process(XSLFShape shape, DataSource dataSource) {
+        process(shape, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public void process(XSLFShape shape, RenderContext ctx) {
         XSLFAutoShape textFrame = (XSLFAutoShape) shape;
-        TextHelper.renderText(textFrame, dataSource);
+        TextHelper.renderText(textFrame, ctx);
     }
 }

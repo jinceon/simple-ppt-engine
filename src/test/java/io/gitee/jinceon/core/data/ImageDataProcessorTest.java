@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import org.apache.poi.xslf.usermodel.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ class ImageDataProcessorTest {
         dataSource.setVariable("img2", jpg);
         engine.setDataSource(dataSource);
         engine.process();
-        String outputFile = "src/test/resources/test-image.pptx";
+        String outputFile = TestFiles.output("test-image.pptx");
         engine.save(outputFile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(new FileInputStream(outputFile));

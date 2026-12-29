@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.template.shape;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import io.gitee.jinceon.core.model.Table;
 import io.gitee.jinceon.processor.data.Trend;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
@@ -46,7 +47,7 @@ class ForShapeProcessorTest {
 
         engine.setDataSource(dataSource);
         engine.process();
-        String outputfile = "src/test/resources/test-for-shape.pptx";
+        String outputfile = TestFiles.output("test-for-shape.pptx");
         engine.save(outputfile);
 
         XMLSlideShow outputPpt = new XMLSlideShow(Files.newInputStream(Paths.get(outputfile)));

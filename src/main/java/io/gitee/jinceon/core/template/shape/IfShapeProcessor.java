@@ -2,10 +2,9 @@ package io.gitee.jinceon.core.template.shape;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
-import io.gitee.jinceon.core.template.shape.ShapeProcessor;
+import io.gitee.jinceon.core.RenderContext;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xslf.usermodel.XSLFShape;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 
 /**
  * #if =  expression
@@ -22,8 +21,12 @@ public class IfShapeProcessor implements ShapeProcessor {
 
     @Override
     public Object parseDirective(String expression, DataSource dataSource) {
-        SpelExpressionParser parser = new SpelExpressionParser();
-        Object o = parser.parseExpression(expression).getValue(dataSource.getEvaluationContext());
+        return parseDirective(expression, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public Object parseDirective(String expression, RenderContext ctx) {
+        Object o = ctx.eval(expression);
         log.debug("expression:{}, value:{}", expression, o);
         return o;
     }

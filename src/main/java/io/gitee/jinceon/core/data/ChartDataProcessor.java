@@ -3,6 +3,7 @@ package io.gitee.jinceon.core.data;
 import io.gitee.jinceon.core.model.Chart;
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
+import io.gitee.jinceon.core.RenderContext;
 import io.gitee.jinceon.utils.MatrixUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
@@ -14,7 +15,6 @@ import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
@@ -39,12 +39,16 @@ public class ChartDataProcessor implements DataProcessor {
 
     @Override
     public void process(XSLFShape shape, DataSource dataSource) {
+        process(shape, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public void process(XSLFShape shape, RenderContext ctx) {
         XSLFChart iChart = ((XSLFGraphicFrame)shape).getChart();
         // wps has AlternativeTextTitle and AlternativeText
         // PowerPoint only has AlternativeText
         String spel = ShapeHelper.getAlternativeText(shape);
-        SpelExpressionParser parser = new SpelExpressionParser();
-        Chart chart = (Chart) parser.parseExpression(spel).getValue(dataSource.getEvaluationContext());
+        Chart chart = (Chart) ctx.eval(spel);
         log.debug("spel: {}, chart: {}", spel, chart);
         if(chart == null){
             return;

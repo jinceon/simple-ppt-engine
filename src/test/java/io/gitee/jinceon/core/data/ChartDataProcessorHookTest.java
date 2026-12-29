@@ -4,6 +4,7 @@ import io.gitee.jinceon.core.model.Chart;
 import io.gitee.jinceon.core.model.Chart.Pair;
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.apache.poi.xddf.usermodel.XDDFColor;
@@ -26,7 +27,7 @@ class ChartDataProcessorHookTest {
         dataSource.setVariable("chartMore", chartMore);
         engine.setDataSource(dataSource);
         engine.process();
-        engine.save("src/test/resources/test-chart-hook.pptx");
+        engine.save(TestFiles.output("test-chart-hook.pptx"));
     }
 
 

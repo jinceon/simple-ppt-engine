@@ -2,6 +2,7 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import io.gitee.jinceon.core.model.FormItem;
 import lombok.Data;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,7 @@ class FormDataProcessorHookTest {
 
         engine.setDataSource(dataSource);
         engine.process();
-        String outputfile = "src/test/resources/test-form-hook.pptx";
+        String outputfile = TestFiles.output("test-form-hook.pptx");
         engine.save(outputfile);
     }
 

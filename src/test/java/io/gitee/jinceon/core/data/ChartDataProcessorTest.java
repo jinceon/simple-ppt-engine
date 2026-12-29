@@ -4,6 +4,7 @@ import io.gitee.jinceon.core.model.Chart;
 import io.gitee.jinceon.core.model.Chart.Pair;
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.SimpleEngine;
+import io.gitee.jinceon.core.TestFiles;
 import io.gitee.jinceon.processor.data.AgeCount;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,7 +29,7 @@ class ChartDataProcessorTest {
         dataSource.setVariable("chartC", chartC);
         engine.setDataSource(dataSource);
         engine.process();
-        engine.save("src/test/resources/test-chart.pptx");
+        engine.save(TestFiles.output("test-chart.pptx"));
     }
 
 

@@ -1,15 +1,17 @@
 package io.gitee.jinceon.core;
 
 import io.gitee.jinceon.core.data.*;
+import io.gitee.jinceon.core.template.Directive;
+import io.gitee.jinceon.core.template.DirectiveParser;
 import io.gitee.jinceon.core.template.shape.ForShapeProcessor;
 import io.gitee.jinceon.core.template.slide.ForSlideProcessor;
 import io.gitee.jinceon.core.template.shape.ShapeProcessor;
 import io.gitee.jinceon.core.template.shape.IfShapeProcessor;
 import io.gitee.jinceon.core.template.slide.IfSlideProcessor;
+import io.gitee.jinceon.core.template.slide.SlideDirectivePipeline;
 import io.gitee.jinceon.core.template.slide.SlideProcessor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xslf.usermodel.*;
-import org.springframework.util.StringUtils;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -42,10 +44,10 @@ public class SimpleEngine {
     }
 
     public void save(String outputFile){
-        try {
-            this.presentation.write(Files.newOutputStream(Paths.get(outputFile)));
+        try (OutputStream os = Files.newOutputStream(Paths.get(outputFile))) {
+            this.presentation.write(os);
         } catch (IOException e) {
-            log.error("write to file failed", e);
+            throw new RuntimeException(e);
         }
     }
 
@@ -110,37 +112,21 @@ public class SimpleEngine {
 
     public void process(){
         loadProcessors();
-        for(XSLFSlide slide: new ArrayList<>(presentation.getSlides())){
-            //ppt下方备注备注
-            String spel = getTextFromNotes(slide);
-            int spliter = spel.indexOf("=");
-            // spel = “#if = true”，前面至少要有#号+至少一个字符才有意义
-            if(spliter > 2) {
-                String directive = StringUtils.trimAllWhitespace(spel.substring(0, spliter));
-                String expression = spel.substring(spliter+1);//等号本身不算
-                for (SlideProcessor slideProcessor : this.slideProcessors) {
-                    if (slideProcessor.supports(directive)) {
-                        Object context = slideProcessor.parseDirective(expression, dataSource);
-                        slideProcessor.process(slide, context);
-                        break;
-                    }
-                }
-            }
-        }
+        RenderContext root = RenderContext.of(dataSource);
+        Map<XSLFSlide, RenderContext> pageContexts =
+                new SlideDirectivePipeline(presentation, this.slideProcessors, root).execute();
         //不能在同一个循环，因为可能发生slide的增删，已经不是同一批幻灯片了
         for(XSLFSlide slide:presentation.getSlides()){
+            RenderContext ctx = pageContexts.getOrDefault(slide, root);
             List<XSLFShape> shapes = new ArrayList<>(slide.getShapes());
             for(XSLFShape shape: shapes){
                  String spel = ShapeHelper.getAlternativeText(shape);
-                int spliter = spel.indexOf("=");
-                // spel = “#if = true”，前面至少要有#号+至少一个字符才有意义
-                if(spliter > 2) {
-                    String directive = StringUtils.trimAllWhitespace(spel.substring(0, spliter));
-                    String expression = spel.substring(spliter + 1);//等号本身不算
+                if(DirectiveParser.isDirectiveLine(spel)) {
+                    Directive directive = Directive.parse(spel, shape);
                     for (ShapeProcessor shapeProcessor : this.shapeProcessors) {
-                        if (shapeProcessor.supports(directive)) {
-                            Object context = shapeProcessor.parseDirective(expression, dataSource);
-                            shapeProcessor.process(shape, context);
+                        if (shapeProcessor.supports(directive.name())) {
+                            Object context = shapeProcessor.parseDirective(directive.expression(), ctx);
+                            shapeProcessor.process(shape, context, ctx);
                             break;
                         }
                     }
@@ -149,18 +135,13 @@ public class SimpleEngine {
             // poi 无法隐藏shape。remove后会导致data processor阶段的shape丢失，只能重新一次新的循环
             List<XSLFShape> shapesAfterShapeProcess = slide.getShapes();
             for(XSLFShape shape: shapesAfterShapeProcess) {
-                for (DataProcessor dataProcessor : this.dataProcessors) {
-                    if(shape instanceof XSLFGroupShape) {
-                        List<XSLFShape> children = getAllShapeInsideGroup(shape);
-                        for(XSLFShape child:children){
-                            if (dataProcessor.supports(child)) {
-                                dataProcessor.process(child, this.dataSource);
-                                break;
-                            }
-                        }
-                    }else{
-                        if (dataProcessor.supports(shape)) {
-                            dataProcessor.process(shape, this.dataSource);
+                List<XSLFShape> targets = shape instanceof XSLFGroupShape
+                        ? getAllShapeInsideGroup(shape)
+                        : List.of(shape);
+                for (XSLFShape target : targets) {
+                    for (DataProcessor dataProcessor : this.dataProcessors) {
+                        if (dataProcessor.supports(target)) {
+                            dataProcessor.process(target, ctx);
                             break;
                         }
                     }
@@ -187,20 +168,4 @@ public class SimpleEngine {
         return children;
     }
 
-    private static String getTextFromNotes(XSLFSlide slide) {
-        XSLFNotes notes = slide.getNotes();
-        if(notes == null){
-            return "";
-        }
-        for (XSLFShape shape : notes) {
-            if (shape instanceof XSLFTextShape) {
-                XSLFTextShape txShape = (XSLFTextShape) shape;
-                for (XSLFTextParagraph xslfParagraph : txShape.getTextParagraphs()) {
-                    log.debug("get notes {}", xslfParagraph.getText());
-                    return xslfParagraph.getText();
-                }
-            }
-        }
-        return "";
-    }
 }

@@ -2,11 +2,11 @@ package io.gitee.jinceon.core.template.slide;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
+import io.gitee.jinceon.core.RenderContext;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.sl.usermodel.SlideShow;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.apache.poi.xslf.usermodel.XSLFSlide;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 
 /**
  * #if =  expression
@@ -23,8 +23,12 @@ public class IfSlideProcessor implements SlideProcessor {
 
     @Override
     public Object parseDirective(String expression, DataSource dataSource) {
-        SpelExpressionParser parser = new SpelExpressionParser();
-        Object o = parser.parseExpression(expression).getValue(dataSource.getEvaluationContext());
+        return parseDirective(expression, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public Object parseDirective(String expression, RenderContext ctx) {
+        Object o = ctx.eval(expression);
         log.debug("expression:{}, value:{}", expression, o);
         return o;
     }
@@ -34,9 +38,8 @@ public class IfSlideProcessor implements SlideProcessor {
         if(context == null || Boolean.FALSE.equals(context)){
             log.debug("#if=false remove slide `{}`", slide.getSlideNumber());
             SlideShow ppt = slide.getSlideShow();
-            if(ppt instanceof XMLSlideShow){
-                XMLSlideShow pptx = (XMLSlideShow) ppt;
-                pptx.removeSlide(slide.getSlideNumber()-1);
+            if(ppt instanceof XMLSlideShow pptx){
+                new SlidePlan(pptx).remove(slide).apply();
             }else{
                 throw new UnsupportedOperationException("only supports pptx");
             }

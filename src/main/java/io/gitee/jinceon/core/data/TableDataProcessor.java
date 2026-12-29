@@ -2,11 +2,11 @@ package io.gitee.jinceon.core.data;
 
 import io.gitee.jinceon.core.DataSource;
 import io.gitee.jinceon.core.Order;
+import io.gitee.jinceon.core.RenderContext;
 import io.gitee.jinceon.core.model.Table;
 import io.gitee.jinceon.utils.MatrixUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xslf.usermodel.*;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.util.StringUtils;
 
 import java.io.StringWriter;
@@ -26,12 +26,16 @@ public class TableDataProcessor implements DataProcessor {
 
     @Override
     public void process(XSLFShape shape, DataSource dataSource) {
+        process(shape, RenderContext.of(dataSource));
+    }
+
+    @Override
+    public void process(XSLFShape shape, RenderContext ctx) {
         // wps has AlternativeTextTitle and AlternativeText
         // PowerPoint only has AlternativeText
         XSLFTable iTable = (XSLFTable)shape;
         String spel = ShapeHelper.getAlternativeText(shape);
-        SpelExpressionParser parser = new SpelExpressionParser();
-        Table table = (Table) parser.parseExpression(spel).getValue(dataSource.getEvaluationContext());
+        Table table = (Table) ctx.eval(spel);
         if (table == null) {
             log.debug("spel: {}, no associated with Table or Table is null, ignored", spel);
             return;
